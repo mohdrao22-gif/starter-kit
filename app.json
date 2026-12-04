@@ -1,37 +1,21 @@
 {
   "expo": {
-    "name": "habit-app",
-    "slug": "habit-app",
+    "name": "Starter App",
+    "slug": "starter-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "scheme": "habitapp",
+    "scheme": "starterapp",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "com.mohdrao.habitapp",
+      "package": "com.starter.app",
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [
-      [
-        "./plugins/withFirebaseBom.js",
-        {
-          "bom": "34.19.0"
-        }
-      ],
+      ["./plugins/withFirebaseBom.js", { "bom": "34.19.0" }],
       "expo-dev-client",
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
       "expo-notifications"
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "eda38ff3-dc41-4fc2-a888-2ce8a7475ac1"
-      }
-    }
+    ]
   }
 }

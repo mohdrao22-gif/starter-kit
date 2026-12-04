@@ -1,65 +1,41 @@
-import { getAuth, onAuthStateChanged } from "@react-native-firebase/auth";
-import * as Notifications from "expo-notifications";
-import { useEffect, useState } from "react";
-import HabitsScreen from "./src/screens/HabitsScreen";
+import React, { useState, useEffect } from "react";
+import { View, Text, StyleSheet, Button } from "react-native";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut,
+} from "@react-native-firebase/auth";
 import LoginScreen from "./src/screens/LoginScreen";
-
-// Configure how notifications appear when the app is open
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
 
 export default function App() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
     const auth = getAuth();
-    const subscriber = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      if (user) {
-        scheduleDailyReminder();
-      }
-    });
+    const subscriber = onAuthStateChanged(auth, setUser);
     return subscriber;
   }, []);
-
-  const scheduleDailyReminder = async () => {
-    const { status: existingStatus } =
-      await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-
-    if (existingStatus !== "granted") {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-
-    if (finalStatus !== "granted") {
-      console.log("Failed to get push token for push notification!");
-      return;
-    }
-
-    // Schedule a daily notification at 8:00 PM
-    await Notifications.cancelAllScheduledNotificationsAsync(); // Clear old ones
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "Habit Tracker",
-        body: "Don't forget to check off your habits today!",
-      },
-      trigger: {
-        hour: 20,
-        minute: 0,
-        repeats: true,
-      },
-    });
-  };
 
   if (!user) {
     return <LoginScreen onLogin={() => {}} />;
   }
 
-  return <HabitsScreen />;
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Welcome to the Starter Kit!</Text>
+      <Text style={styles.subtitle}>Logged in as: {user.email}</Text>
+      <Button title="Logout" onPress={() => signOut(getAuth())} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  title: { fontSize: 24, fontWeight: "bold", marginBottom: 10 },
+  subtitle: { fontSize: 16, color: "gray", marginBottom: 20 },
+});
